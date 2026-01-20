@@ -1,13 +1,14 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
+from django.db import models
+from django.db.models import Q
 
-# Usuario personalizado con roles
 class Usuario(AbstractUser):
     ROLES = (
         ('cliente', 'Cliente'),
+        ('vendedor', 'Vendedor (Admin de Productos)'),
         ('bodeguero', 'Bodeguero'),
-        ('admin_productos', 'Administrador de Productos'),
         ('admin_financiero', 'Administrador Financiero'),
         ('admin_general', 'Administrador General'),
     )
@@ -18,6 +19,22 @@ class Usuario(AbstractUser):
     class Meta:
         verbose_name = 'Usuario'
         verbose_name_plural = 'Usuarios'
+    
+    def puede_crear_usuarios(self):
+        """Solo admin_general puede crear usuarios"""
+        return self.rol == 'admin_general' or self.is_superuser
+    
+    def puede_gestionar_productos(self):
+        """Vendedor y admin_general pueden gestionar productos"""
+        return self.rol in ['vendedor', 'admin_general']
+    
+    def puede_gestionar_despachos(self):
+        """Bodeguero y admin_general pueden gestionar despachos"""
+        return self.rol in ['bodeguero', 'admin_general']
+    
+    def puede_ver_finanzas(self):
+        """Admin financiero y admin_general pueden ver finanzas"""
+        return self.rol in ['admin_financiero', 'admin_general']
 
 # Categorías de productos
 class Categoria(models.Model):
@@ -77,18 +94,15 @@ class ItemCarrito(models.Model):
 # Orden de pedido (cliente)
 class OrdenPedido(models.Model):
     ESTADOS = (
-        ('pendiente', 'Pendiente'),
-        ('confirmada', 'Confirmada'),
-        ('en_preparacion', 'En Preparación'),
-        ('lista_despacho', 'Lista para Despacho'),
-        ('despachada', 'Despachada'),
-        ('entregada', 'Entregada'),
+        ('confirmada', 'Confirmada'),  # Cliente pagó
+        ('preparando_envio', 'Preparando Envío'),  # Bodeguero creó despacho
+        ('entregada', 'Entregada'),  # Cliente recibió el pedido
         ('cancelada', 'Cancelada'),
     )
     
     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='ordenes')
     fecha_orden = models.DateTimeField(auto_now_add=True)
-    estado = models.CharField(max_length=20, choices=ESTADOS, default='pendiente')
+    estado = models.CharField(max_length=20, choices=ESTADOS, default='confirmada')
     total = models.DecimalField(max_digits=10, decimal_places=2)
     direccion_envio = models.TextField()
     notas = models.TextField(blank=True)
@@ -209,8 +223,16 @@ class Devolucion(models.Model):
     motivo = models.TextField()
     estado = models.CharField(max_length=20, choices=ESTADOS, default='solicitada')
     monto_devolucion = models.DecimalField(max_digits=10, decimal_places=2)
-    procesado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True)
+    iva = models.DecimalField(max_digits=5, decimal_places=2, default=15.00, help_text="Porcentaje de IVA")
+    observaciones_admin = models.TextField(blank=True, help_text="Observaciones del administrador")
+    procesado_por = models.ForeignKey(Usuario, on_delete=models.SET_NULL, null=True, blank=True, related_name='devoluciones_procesadas')
     fecha_procesamiento = models.DateTimeField(null=True, blank=True)
+    
+    def get_monto_con_iva(self):
+        """Calcula el monto total con IVA"""
+        from decimal import Decimal
+        iva_decimal = self.iva / Decimal('100')
+        return self.monto_devolucion * (Decimal('1') + iva_decimal)
     
     def __str__(self):
         return f"Devolución #{self.id} - Orden #{self.orden_pedido.id}"
@@ -218,6 +240,7 @@ class Devolucion(models.Model):
     class Meta:
         verbose_name = 'Devolución'
         verbose_name_plural = 'Devoluciones'
+        ordering = ['-fecha_solicitud']
 
 # Items de devolución
 class ItemDevolucion(models.Model):
@@ -227,3 +250,103 @@ class ItemDevolucion(models.Model):
     
     def __str__(self):
         return f"{self.cantidad}x {self.item_orden.producto.nombre}"
+    
+# AGREGAR AL FINAL DE store/models.py (ANTES de ItemDevolucion)
+
+class Descuento(models.Model):
+    """
+    Sistema de descuentos gestionado por Admin Financiero
+    """
+    TIPO_DESCUENTO = (
+        ('porcentaje', 'Porcentaje'),
+        ('monto_fijo', 'Monto Fijo'),
+    )
+    
+    nombre = models.CharField(max_length=200, help_text="Ej: Descuento Black Friday")
+    descripcion = models.TextField(blank=True)
+    tipo = models.CharField(max_length=20, choices=TIPO_DESCUENTO, default='porcentaje')
+    valor = models.DecimalField(max_digits=10, decimal_places=2, help_text="Porcentaje (15.00) o Monto Fijo (25.00)")
+    activo = models.BooleanField(default=True)
+    fecha_inicio = models.DateTimeField()
+    fecha_fin = models.DateTimeField()
+    productos = models.ManyToManyField(Producto, blank=True, related_name='descuentos', 
+                                       help_text="Dejar vacío para aplicar a TODOS los productos")
+    categorias = models.ManyToManyField(Categoria, blank=True, related_name='descuentos',
+                                        help_text="Aplicar a productos de estas categorías")
+    creado_por = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='descuentos_creados')
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    
+    def esta_vigente(self):
+        """Verifica si el descuento está activo y en el rango de fechas"""
+        from django.utils import timezone
+        now = timezone.now()
+        return self.activo and self.fecha_inicio <= now <= self.fecha_fin
+    
+    def calcular_precio_con_descuento(self, precio_original):
+        """Calcula el precio con descuento aplicado"""
+        from decimal import Decimal
+        if self.tipo == 'porcentaje':
+            descuento_monto = precio_original * (self.valor / Decimal('100'))
+            return precio_original - descuento_monto
+        else:  # monto_fijo
+            precio_final = precio_original - self.valor
+            return precio_final if precio_final > Decimal('0') else Decimal('0')
+    
+    def __str__(self):
+        if self.tipo == 'porcentaje':
+            return f"{self.nombre} - {self.valor}% OFF"
+        else:
+            return f"{self.nombre} - ${self.valor} OFF"
+    
+    class Meta:
+        verbose_name = 'Descuento'
+        verbose_name_plural = 'Descuentos'
+        ordering = ['-fecha_creacion']
+
+
+# ACTUALIZAR EL MODELO Producto para agregar método de precio con descuento
+# Agregar este método a la clase Producto existente:
+
+def get_precio_con_descuento(self):
+    """
+    Calcula el precio del producto con descuentos activos aplicados.
+    Retorna: (precio_final, descuento_aplicado o None)
+    """
+    from django.utils import timezone
+    from decimal import Decimal
+    
+    now = timezone.now()
+    precio_original = self.precio
+    mejor_precio = precio_original
+    descuento_aplicado = None
+    
+    # Buscar descuentos activos que apliquen a este producto
+    descuentos = Descuento.objects.filter(
+        activo=True,
+        fecha_inicio__lte=now,
+        fecha_fin__gte=now
+    ).filter(
+        models.Q(productos=self) | 
+        models.Q(categorias=self.categoria) | 
+        (models.Q(productos__isnull=True) & models.Q(categorias__isnull=True))
+    ).distinct()
+    
+    # Aplicar el mejor descuento
+    for descuento in descuentos:
+        precio_con_descuento = descuento.calcular_precio_con_descuento(precio_original)
+        if precio_con_descuento < mejor_precio:
+            mejor_precio = precio_con_descuento
+            descuento_aplicado = descuento
+    
+    return (mejor_precio, descuento_aplicado)
+
+def get_porcentaje_descuento(self):
+    """Retorna el porcentaje de descuento aplicado"""
+    from decimal import Decimal
+    precio_final, descuento = self.get_precio_con_descuento()
+    if descuento and descuento.tipo == 'porcentaje':
+        return descuento.valor
+    elif descuento and descuento.tipo == 'monto_fijo':
+        ahorro = self.precio - precio_final
+        return (ahorro / self.precio * Decimal('100')).quantize(Decimal('0.01'))
+    return Decimal('0')

@@ -1,0 +1,52 @@
+<!-- store/templates/store/movimientos_lista.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Movimientos Financieros - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-exchange-alt"></i> Movimientos Financieros</h1>
+    
+    {% if movimientos %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Concepto</th>
+                    <th>Monto</th>
+                    <th>Registrado Por</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mov in movimientos %}
+                <tr>
+                    <td>{{ mov.fecha|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if mov.tipo == 'ingreso' %}
+                        <span class="badge bg-success">INGRESO</span>
+                        {% else %}
+                        <span class="badge bg-danger">EGRESO</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ mov.concepto }}
+                        {% if mov.descripcion %}
+                        <br><small class="text-muted">{{ mov.descripcion }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="{% if mov.tipo == 'ingreso' %}text-success{% else %}text-danger{% endif %}">
+                        {% if mov.tipo == 'ingreso' %}+{% else %}-{% endif %}${{ mov.monto }}
+                    </td>
+                    <td>{{ mov.registrado_por.username }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No hay movimientos registrados.</div>
+    {% endif %}
+</div>
+{% endblock %}

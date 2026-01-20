@@ -1,0 +1,107 @@
+<!-- ACTUALIZAR: store/templates/store/vendedor_dashboard.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Panel Vendedor - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-store"></i> Panel de Vendedor</h1>
+    
+    <div class="alert alert-info">
+        <strong><i class="fas fa-info-circle"></i> ¿Qué hace el Vendedor?</strong>
+        <ul class="mb-0 mt-2">
+            <li><strong>Productos:</strong> Crear, editar y eliminar productos y categorías</li>
+            <li><strong>Órdenes:</strong> Ver TODAS las órdenes (solo lectura)</li>
+            <li><strong>Stock:</strong> Ver inventario (sin modificar)</li>
+            <li><strong>Devoluciones:</strong> Aprobar o rechazar solicitudes de clientes</li>
+        </ul>
+    </div>
+    
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-box fa-3x mb-3"></i>
+                    <h3>{{ total_productos }}</h3>
+                    <p class="mb-0">Total Productos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x mb-3"></i>
+                    <h3>{{ productos_activos }}</h3>
+                    <p class="mb-0">Productos Activos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-truck fa-3x mb-3"></i>
+                    <h3>{{ ordenes_en_preparacion }}</h3>
+                    <p class="mb-0">Órdenes en Preparación</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-undo fa-3x mb-3"></i>
+                    <h3>{{ devoluciones_pendientes }}</h3>
+                    <p class="mb-0">Devoluciones Pendientes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-box"></i> Productos</h5>
+                    <p class="text-muted">Gestiona el catálogo</p>
+                    <a href="{% url 'store:vendedor_productos' %}" class="btn btn-primary w-100">Gestionar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-tags"></i> Categorías</h5>
+                    <p class="text-muted">Organiza productos</p>
+                    <a href="{% url 'store:vendedor_categorias' %}" class="btn btn-primary w-100">Gestionar</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-receipt"></i> Órdenes</h5>
+                    <p class="text-muted">Ver todas (lectura)</p>
+                    <a href="{% url 'store:vendedor_ver_ordenes' %}" class="btn btn-warning w-100">Ver Órdenes</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-warehouse"></i> Stock</h5>
+                    <p class="text-muted">Ver inventario</p>
+                    <a href="{% url 'store:vendedor_ver_stock' %}" class="btn btn-info w-100">Ver Stock</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-undo"></i> Devoluciones</h5>
+                    <p class="text-muted">Gestionar solicitudes</p>
+                    <a href="{% url 'store:vendedor_devoluciones' %}" class="btn btn-danger w-100">Gestionar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

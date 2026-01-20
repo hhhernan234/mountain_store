@@ -1,0 +1,109 @@
+<!-- ACTUALIZAR: store/templates/store/bodega_dashboard.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Panel de Bodega - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-warehouse"></i> Panel de Bodega</h1>
+    
+    <div class="alert alert-info">
+        <strong><i class="fas fa-info-circle"></i> ¿Qué hace el Bodeguero?</strong>
+        <ul class="mb-0 mt-2">
+            <li><strong>Despachos:</strong> Preparar y enviar órdenes de clientes</li>
+            <li><strong>Órdenes de Compra:</strong> Reabastecer inventario comprando a proveedores</li>
+            <li><strong>Stock:</strong> Controlar y ajustar inventario</li>
+        </ul>
+    </div>
+    
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-shipping-fast fa-3x mb-3"></i>
+                    <h3>{{ ordenes_clientes_pendientes }}</h3>
+                    <p class="mb-0">Órdenes de Clientes</p>
+                    <small>Esperando despacho</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-boxes fa-3x mb-3"></i>
+                    <h3>{{ despachos_en_proceso }}</h3>
+                    <p class="mb-0">Despachos en Proceso</p>
+                    <small>Preparando/Listos</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                    <h3>{{ productos_bajo_stock }}</h3>
+                    <p class="mb-0">Stock Bajo</p>
+                    <small>Menos de 10 unidades</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-dolly fa-3x mb-3"></i>
+                    <h3>{{ ordenes_compra_pendientes }}</h3>
+                    <p class="mb-0">Órdenes de Compra</p>
+                    <small>Pendientes de recibir</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-truck"></i> Despachos</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Gestiona envíos a clientes</p>
+                    <a href="{% url 'store:despachos_lista' %}" class="btn btn-primary w-100">
+                        <i class="fas fa-list"></i> Ver Despachos
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Órdenes de Compra</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Reabastecer inventario</p>
+                    <a href="{% url 'store:ordenes_compra' %}" class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-list"></i> Ver Órdenes
+                    </a>
+                    <a href="{% url 'store:crear_orden_compra' %}" class="btn btn-outline-success w-100">
+                        <i class="fas fa-plus"></i> Nueva Orden
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-boxes"></i> Control de Stock</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Gestionar inventario</p>
+                    <a href="{% url 'store:gestionar_stock' %}" class="btn btn-warning w-100">
+                        <i class="fas fa-warehouse"></i> Ver Stock
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

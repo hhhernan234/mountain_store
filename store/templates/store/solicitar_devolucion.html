@@ -1,0 +1,44 @@
+<!-- store/templates/store/solicitar_devolucion.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Solicitar Devolución - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Solicitar Devolución - Orden #{{ orden.id }}</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Selecciona los productos a devolver</h5>
+                {% for item in orden.items.all %}
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="items" value="{{ item.id }}" id="item{{ item.id }}">
+                    <label class="form-check-label" for="item{{ item.id }}">
+                        <strong>{{ item.producto.nombre }}</strong> - Cantidad: {{ item.cantidad }} - ${{ item.precio_unitario }}
+                    </label>
+                    <div class="ms-4 mt-2">
+                        <label class="form-label small">Cantidad a devolver:</label>
+                        <input type="number" name="cantidad_{{ item.id }}" class="form-control form-control-sm" style="width: 100px;" value="{{ item.cantidad }}" min="1" max="{{ item.cantidad }}">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Motivo de la devolución</h5>
+                <textarea name="motivo" class="form-control" rows="4" required placeholder="Explica el motivo de tu devolución..."></textarea>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-paper-plane"></i> Enviar Solicitud
+        </button>
+        <a href="{% url 'store:orden_detalle' orden.id %}" class="btn btn-secondary btn-lg">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

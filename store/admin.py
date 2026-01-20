@@ -18,6 +18,18 @@ class UsuarioAdmin(UserAdmin):
         ('Información Adicional', {'fields': ('rol', 'telefono', 'direccion', 'email')}),
     )
     search_fields = ('username', 'email', 'first_name', 'last_name')
+    
+    def has_add_permission(self, request):
+        """Solo admin_general puede crear usuarios"""
+        return request.user.rol == 'admin_general' or request.user.is_superuser
+    
+    def has_change_permission(self, request, obj=None):
+        """Solo admin_general puede editar usuarios"""
+        return request.user.rol == 'admin_general' or request.user.is_superuser
+    
+    def has_delete_permission(self, request, obj=None):
+        """Solo admin_general puede eliminar usuarios"""
+        return request.user.rol == 'admin_general' or request.user.is_superuser
 
 # Admin de Categoría
 @admin.register(Categoria)
@@ -34,13 +46,13 @@ class ProductoAdmin(admin.ModelAdmin):
     list_editable = ('precio', 'stock', 'activo')
     
     def has_add_permission(self, request):
-        return request.user.rol in ['admin_productos', 'admin_general']
+        return request.user.rol in ['vendedor', 'admin_general'] or request.user.is_superuser
     
     def has_change_permission(self, request, obj=None):
-        return request.user.rol in ['admin_productos', 'admin_general']
+        return request.user.rol in ['vendedor', 'admin_general'] or request.user.is_superuser
     
     def has_delete_permission(self, request, obj=None):
-        return request.user.rol in ['admin_productos', 'admin_general']
+        return request.user.rol in ['vendedor', 'admin_general'] or request.user.is_superuser
 
 # Inline para items del carrito
 class ItemCarritoInline(admin.TabularInline):
@@ -132,9 +144,10 @@ class DevolucionAdmin(admin.ModelAdmin):
     list_filter = ('estado', 'fecha_solicitud')
     search_fields = ('orden_pedido__id',)
     inlines = [ItemDevolucionInline]
+    readonly_fields = ('fecha_solicitud',)
     
     def has_view_permission(self, request, obj=None):
-        return request.user.rol in ['admin_financiero', 'admin_general']
+        return request.user.rol in ['admin_financiero', 'admin_general', 'vendedor'] or request.user.is_superuser
     
     def has_change_permission(self, request, obj=None):
-        return request.user.rol in ['admin_financiero', 'admin_general']
+        return request.user.rol in ['admin_financiero', 'admin_general', 'vendedor'] or request.user.is_superuser

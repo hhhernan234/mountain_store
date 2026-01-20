@@ -1,0 +1,59 @@
+<!-- store/templates/store/checkout.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-credit-card"></i> Finalizar Compra</h1>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h4 class="mb-3">Información de Envío</h4>
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Dirección de Envío *</label>
+                            {{ form.direccion_envio }}
+                            {% if form.direccion_envio.errors %}
+                                <div class="text-danger small">{{ form.direccion_envio.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Notas Adicionales</label>
+                            {{ form.notas }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-check"></i> Confirmar Orden
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h4 class="mb-3">Resumen de Productos</h4>
+                    {% for item in items %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>{{ item.cantidad }}x {{ item.producto.nombre }}</span>
+                        <span>${{ item.get_subtotal }}</span>
+                    </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>Total:</strong>
+                        <strong class="text-success h3">${{ total }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!-- store/templates/store/vendedor_producto_editar.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Editar Producto - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-edit"></i> Editar Producto</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Producto *</label>
+                            <input type="text" name="nombre" class="form-control" value="{{ producto.nombre }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Descripción *</label>
+                            <textarea name="descripcion" class="form-control" rows="4" required>{{ producto.descripcion }}</textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Categoría *</label>
+                                <select name="categoria" class="form-select" required>
+                                    {% for cat in categorias %}
+                                    <option value="{{ cat.id }}" {% if cat.id == producto.categoria.id %}selected{% endif %}>
+                                        {{ cat.nombre }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Precio *</label>
+                                <input type="number" name="precio" step="0.01" class="form-control" value="{{ producto.precio }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Stock *</label>
+                                <input type="number" name="stock" class="form-control" value="{{ producto.stock }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Nueva Imagen</label>
+                                <input type="file" name="imagen" class="form-control" accept="image/*">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Estado</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="activo" id="activo" 
+                                        {% if producto.activo %}checked{% endif %}>
+                                    <label class="form-check-label" for="activo">
+                                        Producto Activo
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if producto.imagen %}
+                        <div class="mb-3">
+                            <label class="form-label">Imagen Actual:</label>
+                            <br>
+                            <img src="{{ producto.imagen.url }}" width="200" style="border-radius: 10px;">
+                        </div>
+                        {% endif %}
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                        <a href="{% url 'store:vendedor_productos' %}" class="btn btn-secondary w-100 mt-2">
+                            Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

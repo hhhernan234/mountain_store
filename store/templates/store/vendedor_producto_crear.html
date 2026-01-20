@@ -1,0 +1,68 @@
+<!-- store/templates/store/vendedor_producto_crear.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Crear Producto - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Crear Nuevo Producto</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Producto *</label>
+                            <input type="text" name="nombre" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Descripción *</label>
+                            <textarea name="descripcion" class="form-control" rows="4" required></textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Categoría *</label>
+                                <select name="categoria" class="form-select" required>
+                                    <option value="">Selecciona una categoría</option>
+                                    {% for cat in categorias %}
+                                    <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Precio *</label>
+                                <input type="number" name="precio" step="0.01" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Stock Inicial *</label>
+                                <input type="number" name="stock" class="form-control" value="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Imagen</label>
+                                <input type="file" name="imagen" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-save"></i> Crear Producto
+                        </button>
+                        <a href="{% url 'store:vendedor_productos' %}" class="btn btn-secondary w-100 mt-2">
+                            Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,114 @@
+<!-- ACTUALIZAR: store/templates/store/orden_compra_detalle.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Orden de Compra OC-{{ orden.numero_orden }} - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Orden de Compra OC-{{ orden.numero_orden }}</h1>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Proveedor:</strong> {{ orden.proveedor }}</p>
+                            <p><strong>Estado:</strong> 
+                                <span class="badge 
+                                    {% if orden.estado == 'recibida' %}bg-success
+                                    {% elif orden.estado == 'enviada' %}bg-info
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ orden.get_estado_display }}
+                                </span>
+                            </p>
+                            <p><strong>Creado por:</strong> {{ orden.creado_por.username }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Fecha creación:</strong> {{ orden.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                            {% if orden.fecha_recepcion %}
+                            <p><strong>Fecha recepción:</strong> {{ orden.fecha_recepcion|date:"d/m/Y H:i" }}</p>
+                            {% endif %}
+                            <p><strong>Total:</strong> <span class="text-success h4">${{ orden.total }}</span></p>
+                        </div>
+                    </div>
+                    
+                    <h5>Productos Ordenados</h5>
+                    <table class="table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in orden.items.all %}
+                            <tr>
+                                <td>{{ item.producto.nombre }}</td>
+                                <td>{{ item.cantidad }}</td>
+                                <td>${{ item.precio_unitario }}</td>
+                                <td>${{ item.get_subtotal }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end">Total:</th>
+                                <th>${{ orden.total }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Acciones</h5>
+                </div>
+                <div class="card-body">
+                    {% if orden.estado == 'borrador' %}
+                        <div class="alert alert-warning">
+                            <strong><i class="fas fa-info-circle"></i> Estado: Borrador</strong>
+                            <p class="small mb-0 mt-2">La orden está lista. Envíala al proveedor.</p>
+                        </div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="enviar">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-paper-plane"></i> Enviar al Proveedor
+                            </button>
+                        </form>
+                    
+                    {% elif orden.estado == 'enviada' %}
+                        <div class="alert alert-info">
+                            <strong><i class="fas fa-clock"></i> Estado: Enviada</strong>
+                            <p class="small mb-0 mt-2">Esperando recepción de mercancía.</p>
+                        </div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="procesar">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-check-circle"></i> Recibir Mercancía
+                            </button>
+                        </form>
+                    
+                    {% else %}
+                        <div class="alert alert-success">
+                            <strong><i class="fas fa-check-circle"></i> Estado: Recibida</strong>
+                            <p class="small mb-0 mt-2">Orden completada.</p>
+                        </div>
+                    {% endif %}
+                    
+                    <a href="{% url 'store:ordenes_compra' %}" class="btn btn-secondary w-100 mt-2">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

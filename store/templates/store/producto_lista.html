@@ -1,0 +1,153 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Productos - Mountain Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filters-section {
+        background: var(--light-color);
+        padding: 2rem 0;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+    }
+    
+    .producto-card {
+        height: 100%;
+        transition: all 0.3s;
+    }
+    
+    .producto-img {
+        height: 280px;
+        object-fit: cover;
+        border-radius: 15px 15px 0 0;
+    }
+    
+    .badge-stock {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(44, 95, 45, 0.9);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+    }
+    
+    .badge-bajo-stock {
+        background: rgba(255, 107, 53, 0.9);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="py-5" style="background: linear-gradient(135deg, #2c5f2d 0%, #1a4a1b 100%); color: white;">
+    <div class="container">
+        <h1 class="display-4">Nuestros Productos</h1>
+        <p class="lead">Equipamiento profesional para tus aventuras</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Filtros y Búsqueda -->
+    <div class="filters-section">
+        <div class="row align-items-center">
+            <div class="col-md-6 mb-3 mb-md-0">
+                <form method="get" class="d-flex">
+                    <input type="text" name="q" class="form-control me-2" placeholder="Buscar productos..." value="{{ request.GET.q }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'store:producto_lista' %}" class="btn btn-sm {% if not request.GET.categoria %}btn-success{% else %}btn-outline-success{% endif %}">
+                        Todos
+                    </a>
+                    {% for cat in categorias %}
+                    <a href="?categoria={{ cat.id }}" class="btn btn-sm {% if request.GET.categoria == cat.id|stringformat:'s' %}btn-success{% else %}btn-outline-success{% endif %}">
+                        {{ cat.nombre }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Productos -->
+    {% if productos %}
+    <div class="row g-4">
+        {% for producto in productos %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card producto-card">
+                <div class="position-relative">
+                    {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" class="producto-img" alt="{{ producto.nombre }}">
+                    {% else %}
+                    <!-- Imágenes por producto -->
+                    {% if "Chaqueta" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1654719796836-62b889d4598d?q=80&w=687" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Pantalón" in producto.nombre %}
+                        <img src="https://plus.unsplash.com/premium_photo-1759139844672-74781e39c897?q=80&w=735" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Guantes" in producto.nombre %}
+                        <img src="https://plus.unsplash.com/premium_photo-1664299306316-fbc6bb630e7b?q=80&w=687" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Gorro" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1607352208720-3f8883a35f9e?q=80&w=1976" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Salomon" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1572299290926-914cb668c43a?q=80&w=694" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "La Sportiva" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1573600902598-edd4c759938b?q=80&w=627" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Zapatillas" in producto.nombre or "Merrell" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1568122760422-4f357f20a305?q=80&w=627" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Crampones" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1705256529642-bcd9d8fe9cd4?q=80&w=687" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Piolet" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1650910647685-042ae55a4f31?q=80&w=735" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Mochila" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1622260614153-03223fb72052?q=80&w=687" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Bastones" in producto.nombre %}
+                        <img src="https://plus.unsplash.com/premium_photo-1664303395375-347b2c6be2a0?q=80&w=688" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Lámpara" in producto.nombre %}
+                        <img src="https://images.pexels.com/photos/12348706/pexels-photo-12348706.jpeg" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Carpa" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1534187886935-1e1236e856c3?q=80&w=688" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Saco" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1558477280-1bfed08ea5db?q=80&w=688" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Colchoneta" in producto.nombre %}
+                        <img src="https://images.unsplash.com/photo-1557031964-b2e47d075e75?q=80&w=748" class="producto-img" alt="{{ producto.nombre }}">
+                    {% elif "Cuerda" in producto.nombre %}
+                        <img src="https://plus.unsplash.com/premium_photo-1670427569048-65565798fb63?q=80&w=687" class="producto-img" alt="{{ producto.nombre }}">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&q=80" class="producto-img" alt="{{ producto.nombre }}">
+                    {% endif %}
+                    {% endif %}
+                    
+                    <span class="badge-stock {% if producto.stock < 10 %}badge-bajo-stock{% endif %}">
+                        Stock: {{ producto.stock }}
+                    </span>
+                </div>
+                
+                <div class="card-body">
+                    <small class="text-muted">{{ producto.categoria.nombre }}</small>
+                    <h5 class="card-title mt-1">{{ producto.nombre }}</h5>
+                    <p class="card-text text-muted small">{{ producto.descripcion|truncatewords:12 }}</p>
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="h4 mb-0 text-primary">${{ producto.precio }}</span>
+                        <a href="{% url 'store:producto_detalle' producto.id %}" class="btn btn-sm btn-primary">
+                            Ver Más <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-5x text-muted mb-3"></i>
+        <h3 class="text-muted">No se encontraron productos</h3>
+        <a href="{% url 'store:producto_lista' %}" class="btn btn-primary mt-3">Ver todos los productos</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

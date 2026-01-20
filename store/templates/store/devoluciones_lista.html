@@ -1,0 +1,61 @@
+<!-- store/templates/store/devoluciones_lista.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Devoluciones - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-undo-alt"></i> Gestión de Devoluciones</h1>
+    
+    <div class="mb-4">
+        <a href="?estado=todas" class="btn btn-sm {% if estado_filtro == 'todas' %}btn-primary{% else %}btn-outline-primary{% endif %}">Todas</a>
+        <a href="?estado=solicitada" class="btn btn-sm {% if estado_filtro == 'solicitada' %}btn-warning{% else %}btn-outline-warning{% endif %}">Solicitadas</a>
+        <a href="?estado=aprobada" class="btn btn-sm {% if estado_filtro == 'aprobada' %}btn-success{% else %}btn-outline-success{% endif %}">Aprobadas</a>
+        <a href="?estado=rechazada" class="btn btn-sm {% if estado_filtro == 'rechazada' %}btn-danger{% else %}btn-outline-danger{% endif %}">Rechazadas</a>
+        <a href="?estado=procesada" class="btn btn-sm {% if estado_filtro == 'procesada' %}btn-info{% else %}btn-outline-info{% endif %}">Procesadas</a>
+    </div>
+    
+    {% if devoluciones %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Orden</th>
+                    <th>Cliente</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dev in devoluciones %}
+                <tr>
+                    <td>#{{ dev.id }}</td>
+                    <td>Orden #{{ dev.orden_pedido.id }}</td>
+                    <td>{{ dev.orden_pedido.usuario.get_full_name|default:dev.orden_pedido.usuario.username }}</td>
+                    <td>${{ dev.monto_devolucion }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if dev.estado == 'procesada' %}bg-info
+                            {% elif dev.estado == 'aprobada' %}bg-success
+                            {% elif dev.estado == 'rechazada' %}bg-danger
+                            {% else %}bg-warning{% endif %}">
+                            {{ dev.get_estado_display }}
+                        </span>
+                    </td>
+                    <td>{{ dev.fecha_solicitud|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'store:devolucion_detalle' dev.id %}" class="btn btn-sm btn-primary">Ver</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No hay devoluciones {% if estado_filtro != 'todas' %}{{ estado_filtro }}s{% endif %}.</div>
+    {% endif %}
+</div>
+{% endblock %}

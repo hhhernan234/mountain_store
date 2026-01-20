@@ -1,0 +1,89 @@
+<!-- store/templates/store/orden_detalle.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Orden #{{ orden.id }} - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Orden #{{ orden.id }}</h1>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Productos</h5>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in orden.items.all %}
+                            <tr>
+                                <td>{{ item.producto.nombre }}</td>
+                                <td>{{ item.cantidad }}</td>
+                                <td>${{ item.precio_unitario }}</td>
+                                <td>${{ item.get_subtotal }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            {% if puede_devolver %}
+            <div class="alert alert-info">
+                <strong><i class="fas fa-info-circle"></i> ¿Producto con problemas?</strong><br>
+                Puedes solicitar una devolución si el producto llegó defectuoso o no era lo que esperabas.
+                <a href="{% url 'store:solicitar_devolucion' orden.id %}" class="btn btn-warning btn-sm mt-2">
+                    <i class="fas fa-undo"></i> Solicitar Devolución
+                </a>
+            </div>
+            {% endif %}
+            
+            {% if orden.devoluciones.exists %}
+            <div class="card">
+                <div class="card-body">
+                    <h5>Devoluciones</h5>
+                    {% for dev in orden.devoluciones.all %}
+                    <div class="mb-3">
+                        <span class="badge 
+                            {% if dev.estado == 'procesada' %}bg-info
+                            {% elif dev.estado == 'aprobada' %}bg-success
+                            {% elif dev.estado == 'rechazada' %}bg-danger
+                            {% else %}bg-warning{% endif %}">
+                            {{ dev.get_estado_display }}
+                        </span>
+                        - Devolución #{{ dev.id }} - ${{ dev.monto_devolucion }}
+                        <br><small class="text-muted">{{ dev.fecha_solicitud|date:"d/m/Y" }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Información de la Orden</h5>
+                    <p><strong>Fecha:</strong> {{ orden.fecha_orden|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Estado:</strong> 
+                        <span class="badge bg-primary">{{ orden.get_estado_display }}</span>
+                    </p>
+                    <p><strong>Dirección:</strong> {{ orden.direccion_envio }}</p>
+                    {% if orden.notas %}
+                    <p><strong>Notas:</strong> {{ orden.notas }}</p>
+                    {% endif %}
+                    <hr>
+                    <h4 class="text-success">Total: ${{ orden.total }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

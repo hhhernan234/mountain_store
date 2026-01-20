@@ -1,0 +1,46 @@
+<!-- store/templates/store/ordenes_compra.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Órdenes de Compra - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-shopping-cart"></i> Órdenes de Compra</h1>
+    
+    {% if ordenes %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Número</th>
+                    <th>Proveedor</th>
+                    <th>Estado</th>
+                    <th>Total</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for orden in ordenes %}
+                <tr>
+                    <td>OC-{{ orden.numero_orden }}</td>
+                    <td>{{ orden.proveedor }}</td>
+                    <td>
+                        <span class="badge bg-primary">{{ orden.get_estado_display }}</span>
+                    </td>
+                    <td>${{ orden.total }}</td>
+                    <td>{{ orden.fecha_creacion|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'store:orden_compra_detalle' orden.id %}" class="btn btn-sm btn-primary">Ver</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No hay órdenes de compra registradas.</div>
+    {% endif %}
+</div>
+{% endblock %}
+

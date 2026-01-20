@@ -1,0 +1,137 @@
+<!-- ACTUALIZAR: store/templates/store/despacho_detalle.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Despacho #{{ despacho.id }} - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Despacho #{{ despacho.id }}</h1>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Productos a Despachar</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in despacho.orden_pedido.items.all %}
+                            <tr>
+                                <td>{{ item.producto.nombre }}</td>
+                                <td><strong>{{ item.cantidad }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <hr>
+                    
+                    <h6>Dirección de Envío:</h6>
+                    <p>{{ despacho.orden_pedido.direccion_envio }}</p>
+                    
+                    {% if despacho.orden_pedido.notas %}
+                    <h6>Notas del Cliente:</h6>
+                    <p class="text-muted">{{ despacho.orden_pedido.notas }}</p>
+                    {% endif %}
+                    
+                    {% if despacho.observaciones %}
+                    <hr>
+                    <h6>Observaciones del Bodeguero:</h6>
+                    <p>{{ despacho.observaciones }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Actualizar Estado</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Estado Actual:</strong> 
+                        <span class="badge 
+                            {% if despacho.estado == 'despachada' %}bg-success
+                            {% elif despacho.estado == 'lista' %}bg-info
+                            {% elif despacho.estado == 'en_preparacion' %}bg-warning
+                            {% else %}bg-secondary{% endif %}">
+                            {{ despacho.get_estado_display }}
+                        </span>
+                    </p>
+                    
+                    <hr>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Nuevo Estado *</strong></label>
+                            <select name="estado" class="form-select" required>
+                                <option value="pendiente" {% if despacho.estado == 'pendiente' %}selected{% endif %}>
+                                    Pendiente
+                                </option>
+                                <option value="en_preparacion" {% if despacho.estado == 'en_preparacion' %}selected{% endif %}>
+                                    En Preparación
+                                </option>
+                                <option value="lista" {% if despacho.estado == 'lista' %}selected{% endif %}>
+                                    Lista para Enviar
+                                </option>
+                                <option value="despachada" {% if despacho.estado == 'despachada' %}selected{% endif %}>
+                                    Despachada (Enviada)
+                                </option>
+                            </select>
+                            <small class="text-muted">
+                                Al marcar como "Despachada", la orden del cliente pasará a "Entregada"
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Observaciones</label>
+                            <textarea name="observaciones" class="form-control" rows="3" 
+                                placeholder="Notas sobre este despacho...">{{ despacho.observaciones }}</textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                        <a href="{% url 'store:despachos_lista' %}" class="btn btn-secondary w-100 mt-2">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                    </form>
+                    
+                    {% if despacho.estado == 'despachada' %}
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-check-circle"></i> Despacho completado
+                        {% if despacho.fecha_despacho %}
+                        <br><small>Fecha: {{ despacho.fecha_despacho|date:"d/m/Y H:i" }}</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Información de la Orden</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Orden:</strong> #{{ despacho.orden_pedido.id }}</p>
+                    <p><strong>Cliente:</strong> {{ despacho.orden_pedido.usuario.get_full_name|default:despacho.orden_pedido.usuario.username }}</p>
+                    <p><strong>Total:</strong> ${{ despacho.orden_pedido.total }}</p>
+                    <p><strong>Estado Orden:</strong> 
+                        <span class="badge bg-primary">{{ despacho.orden_pedido.get_estado_display }}</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

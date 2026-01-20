@@ -1,0 +1,132 @@
+<!-- store/templates/store/vendedor_devolucion_detalle.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Devolución #{{ devolucion.id }} - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Devolución #{{ devolucion.id }}</h1>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Información del Cliente</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Cliente:</strong> {{ devolucion.orden_pedido.usuario.get_full_name|default:devolucion.orden_pedido.usuario.username }}</p>
+                    <p><strong>Email:</strong> {{ devolucion.orden_pedido.usuario.email }}</p>
+                    <p><strong>Orden:</strong> #{{ devolucion.orden_pedido.id }}</p>
+                    <p><strong>Fecha de orden:</strong> {{ devolucion.orden_pedido.fecha_orden|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Motivo de Devolución</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ devolucion.motivo }}</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Productos a Devolver</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unit.</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in devolucion.items.all %}
+                            <tr>
+                                <td>{{ item.item_orden.producto.nombre }}</td>
+                                <td>{{ item.cantidad }}</td>
+                                <td>${{ item.item_orden.precio_unitario }}</td>
+                                <td>${{ item.item_orden.precio_unitario|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end">Total a Devolver:</th>
+                                <th class="text-success">${{ devolucion.monto_devolucion }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            
+            {% if devolucion.observaciones_admin %}
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Observaciones Anteriores</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ devolucion.observaciones_admin }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header {% if devolucion.estado == 'solicitada' %}bg-warning{% elif devolucion.estado == 'aprobada' %}bg-success{% elif devolucion.estado == 'rechazada' %}bg-danger{% else %}bg-info{% endif %} text-white">
+                    <h5 class="mb-0">Estado: {{ devolucion.get_estado_display }}</h5>
+                </div>
+                <div class="card-body">
+                    <p><small>Solicitada: {{ devolucion.fecha_solicitud|date:"d/m/Y H:i" }}</small></p>
+                    
+                    {% if devolucion.estado == 'solicitada' %}
+                    <hr>
+                    <h6>Gestionar Devolución</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Observaciones</label>
+                            <textarea name="observaciones" class="form-control" rows="4" 
+                                placeholder="Escribe el motivo de tu decisión..."></textarea>
+                        </div>
+                        
+                        <button type="submit" name="accion" value="aprobar" class="btn btn-success w-100 mb-2">
+                            <i class="fas fa-check"></i> Aprobar Devolución
+                        </button>
+                        <button type="submit" name="accion" value="rechazar" class="btn btn-danger w-100">
+                            <i class="fas fa-times"></i> Rechazar Devolución
+                        </button>
+                    </form>
+                    
+                    <div class="alert alert-info mt-3 small">
+                        <strong>Nota:</strong> Si apruebas, el admin financiero procesará el reembolso.
+                    </div>
+                    
+                    {% elif devolucion.estado == 'aprobada' %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> Devolución aprobada. Esperando procesamiento financiero.
+                    </div>
+                    
+                    {% elif devolucion.estado == 'rechazada' %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-times-circle"></i> Devolución rechazada.
+                    </div>
+                    
+                    {% elif devolucion.estado == 'procesada' %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Devolución procesada y reembolsada.
+                        <br><small>Procesada: {{ devolucion.fecha_procesamiento|date:"d/m/Y" }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

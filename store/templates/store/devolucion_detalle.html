@@ -1,0 +1,140 @@
+<!-- ACTUALIZAR store/templates/store/devolucion_detalle.html (Admin Financiero) -->
+{% extends 'store/base.html' %}
+
+{% block title %}Devolución #{{ devolucion.id }} - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Devolución #{{ devolucion.id }} - Panel Financiero</h1>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Información de la Orden</h5>
+                    <p><strong>Orden:</strong> #{{ devolucion.orden_pedido.id }}</p>
+                    <p><strong>Cliente:</strong> {{ devolucion.orden_pedido.usuario.get_full_name|default:devolucion.orden_pedido.usuario.username }}</p>
+                    <p><strong>Email:</strong> {{ devolucion.orden_pedido.usuario.email }}</p>
+                    
+                    <hr>
+                    
+                    <h5>Motivo de Devolución</h5>
+                    <p>{{ devolucion.motivo }}</p>
+                    
+                    <hr>
+                    
+                    <h5>Productos a Devolver</h5>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in devolucion.items.all %}
+                            <tr>
+                                <td>{{ item.item_orden.producto.nombre }}</td>
+                                <td>{{ item.cantidad }}</td>
+                                <td>${{ item.item_orden.precio_unitario }}</td>
+                                <td>${{ item.item_orden.precio_unitario|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong>Monto base:</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    ${{ devolucion.monto_devolucion }}
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <strong>IVA ({{ devolucion.iva }}%):</strong>
+                                </div>
+                                <div class="col-6 text-end">
+                                    ${{ devolucion.monto_devolucion|floatformat:2 }}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-6">
+                                    <h5>Total con IVA:</h5>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <h5 class="text-success">${{ devolucion.get_monto_con_iva|floatformat:2 }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if devolucion.observaciones_admin %}
+                    <hr>
+                    <h5>Observaciones</h5>
+                    <p>{{ devolucion.observaciones_admin }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Estado: <span class="badge bg-primary">{{ devolucion.get_estado_display }}</span></h5>
+                    <p><small>Solicitada: {{ devolucion.fecha_solicitud|date:"d/m/Y H:i" }}</small></p>
+                    
+                    {% if devolucion.estado == 'aprobada' %}
+                    <hr>
+                    <h6 class="text-danger"><i class="fas fa-dollar-sign"></i> Procesar Reembolso</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="alert alert-warning small">
+                            <strong><i class="fas fa-exclamation-triangle"></i> Importante:</strong>
+                            Solo Admin Financiero y Admin General pueden modificar el IVA.
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label"><strong>IVA (%) *</strong></label>
+                            <input type="number" name="iva" class="form-control" 
+                                value="{{ devolucion.iva }}" step="0.01" min="0" max="100" required>
+                            <small class="text-muted">Modifica si es necesario antes de procesar</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Observaciones</label>
+                            <textarea name="observaciones" class="form-control" rows="3"></textarea>
+                        </div>
+                        
+                        <button type="submit" name="accion" value="procesar" class="btn btn-success w-100">
+                            <i class="fas fa-check-circle"></i> Procesar y Reembolsar
+                        </button>
+                        
+                        <div class="alert alert-info mt-3 small">
+                            Al procesar se:
+                            <ul class="mb-0">
+                                <li>Devolverá el stock</li>
+                                <li>Registrará egreso de ${{ devolucion.get_monto_con_iva|floatformat:2 }}</li>
+                            </ul>
+                        </div>
+                    </form>
+                    {% elif devolucion.estado == 'procesada' %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> Procesada exitosamente
+                        <br><small>Fecha: {{ devolucion.fecha_procesamiento|date:"d/m/Y" }}</small>
+                        <br><small>Por: {{ devolucion.procesado_por.username }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

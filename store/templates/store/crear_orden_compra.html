@@ -1,0 +1,92 @@
+<!-- store/templates/store/crear_orden_compra.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Crear Orden de Compra - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-shopping-cart"></i> Crear Orden de Compra</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label class="form-label"><strong>Proveedor *</strong></label>
+                    <input type="text" name="proveedor" class="form-control" required 
+                           placeholder="Nombre del proveedor">
+                </div>
+                
+                <h5 class="mb-3">Productos a Ordenar</h5>
+                
+                <div id="items-container">
+                    <div class="row mb-3 item-row">
+                        <div class="col-md-5">
+                            <label class="form-label">Producto</label>
+                            <select name="productos" class="form-select">
+                                <option value="">Seleccionar producto</option>
+                                {% for prod in productos %}
+                                <option value="{{ prod.id }}">{{ prod.nombre }} (Stock actual: {{ prod.stock }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Cantidad</label>
+                            <input type="number" name="cantidades" class="form-control" min="1" value="1">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Precio Unitario</label>
+                            <input type="number" name="precios" class="form-control" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarFila(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn btn-secondary mb-4" onclick="agregarFila()">
+                    <i class="fas fa-plus"></i> Agregar Producto
+                </button>
+                
+                <hr>
+                
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fas fa-save"></i> Crear Orden de Compra
+                </button>
+                <a href="{% url 'store:ordenes_compra' %}" class="btn btn-secondary btn-lg">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function agregarFila() {
+    const container = document.getElementById('items-container');
+    const firstRow = container.querySelector('.item-row');
+    const newRow = firstRow.cloneNode(true);
+    
+    // Limpiar valores
+    newRow.querySelectorAll('select, input').forEach(field => {
+        if (field.tagName === 'SELECT') {
+            field.selectedIndex = 0;
+        } else if (field.type === 'number') {
+            field.value = field.name === 'cantidades' ? 1 : 0;
+        }
+    });
+    
+    container.appendChild(newRow);
+}
+
+function eliminarFila(btn) {
+    const container = document.getElementById('items-container');
+    if (container.querySelectorAll('.item-row').length > 1) {
+        btn.closest('.item-row').remove();
+    } else {
+        alert('Debe haber al menos un producto en la orden');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+<!-- store/templates/store/mis_ordenes.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Mis Órdenes - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="fas fa-receipt"></i> Mis Órdenes</h1>
+
+    {% if ordenes %}
+    <div class="row">
+        {% for orden in ordenes %}
+        <div class="col-12 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <strong>Orden #{{ orden.id }}</strong>
+                            <br>
+                            <small class="text-muted">{{ orden.fecha_orden|date:"d/m/Y" }}</small>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge 
+                                {% if orden.estado == 'entregada' %}bg-success
+                                {% elif orden.estado == 'cancelada' %}bg-danger
+                                {% elif orden.estado == 'despachada' %}bg-info
+                                {% else %}bg-warning{% endif %}">
+                                {{ orden.get_estado_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="text-primary">${{ orden.total }}</strong>
+                        </div>
+                        <div class="col-md-2">
+                            {{ orden.items.count }} producto(s)
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <a href="{% url 'store:orden_detalle' orden.id %}" class="btn btn-sm btn-outline-primary">
+                                Ver Detalle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+        <h3 class="text-muted">No tienes órdenes todavía</h3>
+        <a href="{% url 'store:producto_lista' %}" class="btn btn-primary mt-3">Comenzar a Comprar</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

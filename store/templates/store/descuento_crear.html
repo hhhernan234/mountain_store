@@ -1,0 +1,134 @@
+<!-- store/templates/store/descuento_crear.html -->
+{% extends 'store/base.html' %}
+
+{% block title %}Crear Descuento - Mountain Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Crear Nuevo Descuento</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Descuento *</label>
+                            <input type="text" name="nombre" class="form-control" required 
+                                   placeholder="Ej: Black Friday 2026">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Descripción</label>
+                            <textarea name="descripcion" class="form-control" rows="2" 
+                                      placeholder="Descripción opcional del descuento"></textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Tipo de Descuento *</label>
+                                <select name="tipo" class="form-select" id="tipo_descuento" required>
+                                    <option value="porcentaje">Porcentaje (%)</option>
+                                    <option value="monto_fijo">Monto Fijo ($)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Valor *</label>
+                                <input type="number" name="valor" class="form-control" step="0.01" min="0" required 
+                                       placeholder="Ej: 15.00">
+                                <small class="text-muted" id="valor_ayuda">Porcentaje de descuento</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha Inicio *</label>
+                                <input type="datetime-local" name="fecha_inicio" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha Fin *</label>
+                                <input type="datetime-local" name="fecha_fin" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="activo" id="activo" checked>
+                                <label class="form-check-label" for="activo">
+                                    Activar descuento inmediatamente
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Aplicar Descuento a:</strong></label>
+                            <select name="aplicar_a" class="form-select" id="aplicar_a" required>
+                                <option value="todos">Todos los productos</option>
+                                <option value="categorias">Categorías específicas</option>
+                                <option value="productos">Productos específicos</option>
+                            </select>
+                        </div>
+                        
+                        <div id="categorias_section" style="display: none;" class="mb-3">
+                            <label class="form-label">Seleccionar Categorías</label>
+                            <select name="categorias_seleccionadas" class="form-select" multiple size="5">
+                                {% for cat in categorias %}
+                                <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Mantén Ctrl/Cmd para seleccionar múltiples</small>
+                        </div>
+                        
+                        <div id="productos_section" style="display: none;" class="mb-3">
+                            <label class="form-label">Seleccionar Productos</label>
+                            <select name="productos_seleccionados" class="form-select" multiple size="10">
+                                {% for prod in productos %}
+                                <option value="{{ prod.id }}">{{ prod.nombre }} - ${{ prod.precio }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Mantén Ctrl/Cmd para seleccionar múltiples</small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-save"></i> Crear Descuento
+                        </button>
+                        <a href="{% url 'store:descuentos_lista' %}" class="btn btn-secondary w-100 mt-2">
+                            Cancelar
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('tipo_descuento').addEventListener('change', function() {
+    const ayuda = document.getElementById('valor_ayuda');
+    if (this.value === 'porcentaje') {
+        ayuda.textContent = 'Porcentaje de descuento (Ej: 15 para 15%)';
+    } else {
+        ayuda.textContent = 'Monto fijo a descontar (Ej: 25.00)';
+    }
+});
+
+document.getElementById('aplicar_a').addEventListener('change', function() {
+    const categoriasSection = document.getElementById('categorias_section');
+    const productosSection = document.getElementById('productos_section');
+    
+    categoriasSection.style.display = 'none';
+    productosSection.style.display = 'none';
+    
+    if (this.value === 'categorias') {
+        categoriasSection.style.display = 'block';
+    } else if (this.value === 'productos') {
+        productosSection.style.display = 'block';
+    }
+});
+</script>
+{% endblock %}
